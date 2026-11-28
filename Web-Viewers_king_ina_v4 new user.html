@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Physical therapy login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:ital,wght@1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:dark;
+  --ink:#120a2e;--cream:#fff3e6;--soft:rgba(255,243,230,.62);--peach:#ffb27a;--pink:#ff5fb8;--aqua:#6be7ff;
+  --glass:rgba(26,14,62,.5);--field:rgba(255,243,230,.08);--edge:rgba(255,243,230,.16);
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--cream);font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+main{position:relative;min-height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.card{position:relative;width:100%;max-width:360px;padding:34px 28px 26px;border-radius:28px;
+  background:linear-gradient(var(--glass),var(--glass)) padding-box,linear-gradient(140deg,rgba(255,178,122,.9),rgba(255,95,184,.5) 45%,rgba(107,231,255,.8)) border-box;
+  border:1.5px solid transparent;-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 30px 80px rgba(8,2,30,.6),0 0 90px rgba(255,95,184,.18);animation:bob 7s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-8px)}}
+.logo{width:56px;height:56px;margin:0 auto 14px;display:block}
+.logo .ring{transform-origin:28px 28px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+h1{margin:0;text-align:center;font:italic 500 28px/1.15 "Fraunces",Georgia,serif;letter-spacing:-.01em}
+.sub{margin:8px 0 26px;text-align:center;color:var(--soft);font-size:14px}
+.field{position:relative;display:block;margin-bottom:14px}
+.field svg{position:absolute;left:16px;top:50%;width:17px;height:17px;margin-top:-8.5px;fill:var(--soft);transition:fill .2s}
+.field input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;color:var(--cream);background:var(--field);border:1px solid var(--edge);
+  border-radius:999px;padding:14px 46px 14px 44px;transition:border-color .2s,box-shadow .2s,background .2s}
+.field input::placeholder{color:var(--soft)}
+.field input:focus{outline:0;border-color:var(--peach);background:rgba(255,243,230,.12);box-shadow:0 0 0 4px rgba(255,178,122,.18),0 0 24px rgba(255,95,184,.25)}
+.field:focus-within svg{fill:var(--peach)}
+.eye{position:absolute;right:6px;top:50%;margin-top:-18px;width:36px;height:36px;display:grid;place-items:center;background:none;border:0;border-radius:50%;cursor:pointer;padding:0}
+.eye svg{position:static;margin:0;width:18px;height:18px;fill:var(--soft)}
+.eye:hover svg{fill:var(--cream)}
+.row{display:flex;align-items:center;gap:8px;margin:4px 6px 22px;font-size:13.5px;color:var(--soft)}
+.row input{accent-color:var(--pink);width:16px;height:16px;margin:0}
+.go{position:relative;overflow:hidden;width:100%;font:inherit;font-weight:700;font-size:16px;color:#2a0f3a;border:0;border-radius:999px;padding:15px;cursor:pointer;
+  background:linear-gradient(100deg,var(--peach),var(--pink));box-shadow:0 10px 30px rgba(255,95,184,.4);transition:transform .2s,box-shadow .2s}
+.go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%)}
+.go:hover{transform:translateY(-2px);box-shadow:0 14px 38px rgba(255,95,184,.55)}
+.go:hover::after{transform:translateX(120%);transition:transform .7s}
+.go:active{transform:translateY(0)}
+.go:focus-visible,.eye:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+#msg{min-height:20px;margin:14px 0 0;text-align:center;font-size:13px;color:var(--peach)}
+@media (prefers-reduced-motion:reduce){.card,.logo .ring{animation:none}}
+
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.card[hidden]{display:none}
+.boom{animation:boom .4s ease-in forwards!important}
+@keyframes boom{30%{transform:scale(1.06)}to{transform:scale(1.6);opacity:0;filter:blur(10px)}}
+.pop{animation:pop .6s cubic-bezier(.2,1.4,.4,1) both!important}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+.shake{animation:shake .4s!important}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.wide{max-width:400px}
+.tiles{display:grid;gap:12px;margin-top:24px}
+.tile{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:20px;background:var(--field);border:1px solid var(--edge);color:inherit;text-decoration:none;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+a.tile:hover{transform:translateY(-3px);border-color:var(--peach);background:rgba(255,243,230,.12);box-shadow:0 12px 32px rgba(255,95,184,.28)}
+a.tile:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+.tile.off{opacity:.62}
+.orb{flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 32% 30%,var(--a),var(--b) 60%,var(--c));box-shadow:0 0 22px var(--b)}
+.tile .t{flex:1;min-width:0}.tile b{display:block;font-size:17px}.tile small{display:block;margin-top:2px;color:var(--soft);font-size:13px}
+.tile svg{flex:none;width:18px;height:18px;fill:var(--peach)}
+.back{display:block;margin:20px auto 0;background:none;border:0;color:var(--soft);font:inherit;font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.back:hover{color:var(--cream)}
+.lbl{margin:18px 0 -8px;text-align:center;color:var(--soft);font-size:14px}
+button.tile{font:inherit;text-align:left;cursor:pointer;width:100%}
+button.tile:hover{transform:translateY(-3px);border-color:var(--peach);background:rgba(255,243,230,.12);box-shadow:0 12px 32px rgba(255,95,184,.28)}
+button.tile:focus-visible{outline:3px solid var(--aqua);outline-offset:3px}
+.pinwrap{text-align:center}
+.pinttl{margin:4px 0 18px;font-size:17px}
+.dots{display:flex;gap:14px;justify-content:center;margin-bottom:26px}
+.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid var(--cream);box-sizing:border-box;transition:background .12s}
+.dots i.on{background:var(--cream)}
+.pad{display:grid;grid-template-columns:repeat(3,72px);gap:14px;justify-content:center}
+.pad button{width:72px;height:72px;border-radius:50%;border:0;padding:0;cursor:pointer;color:var(--cream);background:rgba(255,243,230,.12);font:inherit;font-size:30px;line-height:1;transition:background .15s,transform .1s}
+.pad button small{display:block;margin-top:3px;font-size:9px;letter-spacing:.2em;font-weight:700}
+.pad button:active{background:rgba(255,243,230,.34);transform:scale(.94)}
+.pad .z{grid-column:2}
+.pad .cx{background:none;font-size:15px;color:var(--cream)}
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+  <div class="card" id="login">
+    <svg class="logo" viewBox="0 0 56 56" aria-hidden="true">
+      <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd9b8"/><stop offset=".6" stop-color="#ff7ac2"/><stop offset="1" stop-color="#7a2fd0"/></linearGradient></defs>
+      <g class="ring"><ellipse cx="28" cy="28" rx="26" ry="9" fill="none" stroke="#6be7ff" stroke-width="2" transform="rotate(-25 28 28)" opacity=".85"/><circle cx="52" cy="17" r="2.6" fill="#fff3e6"/></g>
+      <rect x="22" y="9" width="12" height="8" rx="4" fill="url(#g)"/><rect x="21" y="19" width="14" height="8" rx="4" fill="url(#g)"/>
+      <rect x="22" y="29" width="13" height="8" rx="4" fill="url(#g)"/><rect x="24" y="39" width="11" height="8" rx="4" fill="url(#g)"/>
+    </svg>
+    <h1>Ready for today’s session?</h1>
+    <p class="sub">Let’s get that PTRP</p>
+    <form id="f" novalidate>
+      <label class="field"><svg viewBox="0 0 16 16"><circle cx="8" cy="4.6" r="3.4"/><path d="M1.5 15c0-3.8 2.8-5.7 6.5-5.7s6.5 1.9 6.5 5.7z"/></svg><input id="u" placeholder="Sino ka yot?" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Sino ka yot?"></label>
+      <label class="field"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 018 0v2h1v8H3V7zm2 0h4V5a2 2 0 00-4 0z"/></svg><input id="p" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+        <button type="button" class="eye" id="eye" aria-label="Show password"><svg viewBox="0 0 16 16"><path d="M8 3C4.5 3 1.8 5.4 .8 8c1 2.6 3.7 5 7.2 5s6.2-2.4 7.2-5C14.2 5.4 11.5 3 8 3zm0 8a3 3 0 110-6 3 3 0 010 6zm0-4.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z"/></svg></button></label>
+      <label class="row"><input type="checkbox"> Remember me</label>
+      <button class="go" id="go" type="button">Log in</button>
+      <p id="msg" role="status"></p>
+    </form>
+  </div>
+  <div class="card wide" id="pick" hidden>
+    <h1>Pick your poison</h1>
+    <div id="cats"><div class="tiles">
+      <button type="button" class="tile" id="tBrv" data-go="brv"><span class="orb" style="--a:#ffe3c8;--b:#ff6fc0;--c:#6a2bb8"></span><span class="t"><b>Book review</b><small>Choose your BP</small></span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5-1.2-1.2L8.6 8 4.8 4.2z"/></svg></button>
+      <button type="button" class="tile" id="tPbk" data-go="pbk"><span class="orb" style="--a:#d6fbff;--b:#4fb8e8;--c:#2a4fa8"></span><span class="t"><b>Past book</b><small>Choose your BP</small></span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5-1.2-1.2L8.6 8 4.8 4.2z"/></svg></button>
+      <button type="button" class="tile" id="tDec" data-go="pin"><span class="orb" style="--a:#fff0c2;--b:#ffb27a;--c:#d6457f"></span><span class="t"><b>🔒 December takers</b><small>🔒 Locked · enter code to unlock</small></span><svg viewBox="0 0 16 16"><path d="M6 3l5 5-5 5-1.2-1.2L8.6 8 4.8 4.2z"/></svg></button>
+    </div></div>
+    <div id="brv" hidden><p class="lbl">Book review</p><div class="tiles">
+      <div class="tile off" aria-disabled="true"><span class="orb" style="--a:#e8e0ff;--b:#8a6bd8;--c:#3a2a80"></span><span class="t"><b>BP 1-3</b><small>Wait lang jak pay naubra</small></span></div>
+      <a class="tile" href="https://drop-b0c22e55-196.iron-sneeze.workers.dev" target="_blank" rel="noopener"><span class="orb" style="--a:#ffe3c8;--b:#ff6fc0;--c:#6a2bb8"></span><span class="t"><b>BP 4-5</b><small>Open reviewer</small></span><svg viewBox="0 0 16 16"><path d="M9 2h5v5l-1.8-1.8L7.7 9.7 6.3 8.3l4.5-4.5zM3 4h4v1.5H4.5v6h6V9H12v4H3z"/></svg></a>
+      <a class="tile" href="https://drop-66b5059c-cb5.grape-storm.workers.dev/" target="_blank" rel="noopener"><span class="orb" style="--a:#d6fbff;--b:#4fb8e8;--c:#2a4fa8"></span><span class="t"><b>BP 6-7</b><small>Open reviewer</small></span><svg viewBox="0 0 16 16"><path d="M9 2h5v5l-1.8-1.8L7.7 9.7 6.3 8.3l4.5-4.5zM3 4h4v1.5H4.5v6h6V9H12v4H3z"/></svg></a>
+    </div><button class="back" type="button" data-go="cats">Back</button></div>
+    <div id="pbk" hidden><p class="lbl">Past book</p><div class="tiles">
+      <a class="tile" href="https://drop-04922d38-ca7.pentagonal-shape.workers.dev/" target="_blank" rel="noopener"><span class="orb" style="--a:#e8e0ff;--b:#8a6bd8;--c:#3a2a80"></span><span class="t"><b>PB 1</b><small>Open reviewer</small></span><svg viewBox="0 0 16 16"><path d="M9 2h5v5l-1.8-1.8L7.7 9.7 6.3 8.3l4.5-4.5zM3 4h4v1.5H4.5v6h6V9H12v4H3z"/></svg></a>
+      <a class="tile" href="https://drop-04922d38-ca7.pentagonal-shape.workers.dev/" target="_blank" rel="noopener"><span class="orb" style="--a:#fff0c2;--b:#ffb27a;--c:#d6457f"></span><span class="t"><b>PB 2</b><small>Open reviewer</small></span><svg viewBox="0 0 16 16"><path d="M9 2h5v5l-1.8-1.8L7.7 9.7 6.3 8.3l4.5-4.5zM3 4h4v1.5H4.5v6h6V9H12v4H3z"/></svg></a>
+      <div class="tile off" aria-disabled="true"><span class="orb" style="--a:#e8e0ff;--b:#8a6bd8;--c:#3a2a80"></span><span class="t"><b>PB 3</b><small>Coming soon</small></span></div>
+      <a class="tile" href="https://drop-60a79fe5-005.judicious-fascinator.workers.dev/" target="_blank" rel="noopener"><span class="orb" style="--a:#ffe3c8;--b:#ff6fc0;--c:#6a2bb8"></span><span class="t"><b>PB 4-5</b><small>Open reviewer</small></span><svg viewBox="0 0 16 16"><path d="M9 2h5v5l-1.8-1.8L7.7 9.7 6.3 8.3l4.5-4.5zM3 4h4v1.5H4.5v6h6V9H12v4H3z"/></svg></a>
+    </div><button class="back" type="button" data-go="cats">Back</button></div>
+    <div id="pin" hidden><div class="pinwrap"><p class="pinttl" id="pinT">Enter Passcode</p><div class="dots" id="dots"><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="pad"><button type="button" data-k="1">1</button><button type="button" data-k="2">2<small>ABC</small></button><button type="button" data-k="3">3<small>DEF</small></button><button type="button" data-k="4">4<small>GHI</small></button><button type="button" data-k="5">5<small>JKL</small></button><button type="button" data-k="6">6<small>MNO</small></button><button type="button" data-k="7">7<small>PQRS</small></button><button type="button" data-k="8">8<small>TUV</small></button><button type="button" data-k="9">9<small>WXYZ</small></button><button type="button" class="z" data-k="0">0</button><button type="button" class="cx" id="pinX">Cancel</button></div></div></div>
+    <div id="otp" hidden><div class="pinwrap"><h1 style="font-size:24px">One-time PIN</h1><p class="sub" id="otpM" style="margin-bottom:20px">Need of OTP, please contact master to generate key</p><label class="field"><svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 018 0v2h1v8H3V7zm2 0h4V5a2 2 0 00-4 0z"/></svg><input id="otpI" placeholder="Enter OTP" autocomplete="one-time-code" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="One-time PIN"></label><button class="go" id="otpGo" type="button">Verify</button><button class="back" id="otpX" type="button">Cancel</button></div></div>
+    <div id="dec" hidden><p class="lbl">December takers</p><div class="tiles">
+      <a class="tile off" id="decSens" aria-disabled="true"><span class="orb" style="--a:#ffe3c8;--b:#ff6fc0;--c:#6a2bb8"></span><span class="t"><b>Sensitive topic</b><small>Coming soon</small></span></a>
+      <a class="tile off" id="decBr8" aria-disabled="true"><span class="orb" style="--a:#d6fbff;--b:#4fb8e8;--c:#2a4fa8"></span><span class="t"><b>Book review 8</b><small>Coming soon</small></span></a>
+      <a class="tile off" id="decHand" aria-disabled="true"><span class="orb" style="--a:#fff0c2;--b:#ffb27a;--c:#d6457f"></span><span class="t"><b>PTLE handouts</b><small>Coming soon</small></span></a>
+    </div><button class="back" type="button" data-go="cats">Back</button></div>
+    <button class="back" id="back" type="button">Log out</button>
+  </div>
+</main>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>
+(function(){
+var c=document.getElementById('bg'),x=c.getContext('2d'),W,H,D,u;
+var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var stars=[],sparks=[],trail=[],shoot=null,shootAt=2,mx=0,my=0,sx=0,sy=0;
+function resize(){
+  D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;u=Math.min(W,H*1.6);
+  c.width=W*D;c.height=H*D;x.setTransform(D,0,0,D,0,0);
+  stars=[];var n=Math.round(W*H/4200);
+  for(var i=0;i<n;i++){var z=Math.random();stars.push({x:Math.random()*W,y:Math.random()*H,z:z,r:z*1.5+.3,p:Math.random()*6.28,k:Math.random()*1.4+.4,
+    c:Math.random()<.2?(Math.random()<.5?'#6be7ff':'#ffb27a'):'#fff3e6'})}
+}
+addEventListener('resize',resize);resize();
+addEventListener('pointermove',function(e){mx=e.clientX/W-.5;my=e.clientY/H-.5});
+function sphere(px,py,r,a,b,d){
+  var g=x.createRadialGradient(px-r*.4,py-r*.4,r*.05,px,py,r);g.addColorStop(0,a);g.addColorStop(.55,b);g.addColorStop(1,d);
+  x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,6.283);x.fill();
+}
+function glow(px,py,r,col){
+  var g=x.createRadialGradient(px,py,r*.6,px,py,r*2.2);g.addColorStop(0,col);g.addColorStop(1,'rgba(0,0,0,0)');
+  x.fillStyle=g;x.beginPath();x.arc(px,py,r*2.2,0,6.283);x.fill();
+}
+function ringed(px,py,r,t){
+  x.save();x.translate(px,py);x.rotate(-.3);
+  glow(0,0,r,'rgba(255,95,184,.22)');
+  x.lineWidth=r*.2;x.strokeStyle='rgba(255,203,140,.85)';
+  x.beginPath();x.ellipse(0,0,r*1.7,r*.42,0,Math.PI,6.283);x.stroke();
+  sphere(0,0,r,'#ffd9b8','#ff6fc0','#6a2bb8');
+  x.beginPath();x.ellipse(0,0,r*1.7,r*.42,0,0,Math.PI);x.stroke();
+  x.lineWidth=r*.05;x.strokeStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(0,0,r*2.0,r*.5,0,0,6.283);x.stroke();
+  var a=t*.6,mxp=Math.cos(a)*r*2.4,myp=Math.sin(a)*r*.62;
+  sphere(mxp,myp,r*.2,'#ffffff','#9fe9ff','#3a7fb0');
+  x.restore();
+}
+function draw(now){
+  var t=reduce?5:now/1000;
+  sx+=(mx-sx)*.04;sy+=(my-sy)*.04;
+  // sky
+  var g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e0826');g.addColorStop(.55,'#2a1259');g.addColorStop(1,'#6a2377');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  // aurora
+  x.globalCompositeOperation='lighter';
+  var cols=['rgba(255,95,184,.16)','rgba(107,231,255,.12)','rgba(255,178,122,.12)'];
+  for(var i=0;i<3;i++){
+    var cx=W*(.2+i*.3)+Math.sin(t*.12+i*2)*W*.12-sx*30,cy=H*(.3+.12*Math.cos(t*.1+i))-sy*20,r=u*.55;
+    var q=x.createRadialGradient(cx,cy,0,cx,cy,r);q.addColorStop(0,cols[i]);q.addColorStop(1,'rgba(0,0,0,0)');
+    x.fillStyle=q;x.fillRect(0,0,W,H);
+  }
+  x.globalCompositeOperation='source-over';
+  // stars
+  for(var k=0;k<stars.length;k++){
+    var s=stars[k],px=((s.x-t*s.z*5-sx*s.z*40)%W+W)%W,py=s.y-sy*s.z*30;
+    x.globalAlpha=.35+.65*Math.abs(Math.sin(t*s.k+s.p));x.fillStyle=s.c;
+    x.beginPath();x.arc(px,py,s.r,0,6.283);x.fill();
+  }
+  x.globalAlpha=1;
+  // planets
+  var bob=Math.sin(t*.4);
+  glow(W*.86-sx*25,H*.2+bob*6-sy*18,u*.13,'rgba(107,231,255,.2)');
+  sphere(W*.86-sx*25,H*.2+bob*6-sy*18,u*.13,'#d6fbff','#4fb8e8','#2a4fa8');
+  x.save();x.beginPath();x.arc(W*.86-sx*25,H*.2+bob*6-sy*18,u*.13,0,6.283);x.clip();
+  x.strokeStyle='rgba(255,255,255,.22)';x.lineWidth=u*.012;
+  for(var b=-2;b<=2;b++){x.beginPath();x.ellipse(W*.86-sx*25,H*.2+bob*6-sy*18+b*u*.04,u*.14,u*.02,-.15,0,6.283);x.stroke()}
+  x.restore();
+  ringed(W*.17-sx*45,H*.5+Math.sin(t*.5)*9-sy*30,u*.07,t);
+  sphere(W*.33-sx*15,H*.2-sy*10+Math.cos(t*.3)*4,u*.02,'#bfe3ff','#2f7fd1','#14307a');
+  // horizon planet
+  var R=Math.max(W,H)*.62,hx=W*.5-sx*10,hy=H+R*.62;
+  var ag=x.createRadialGradient(hx,hy,R*.97,hx,hy,R*1.18);ag.addColorStop(0,'rgba(255,140,200,.5)');ag.addColorStop(1,'rgba(255,140,200,0)');
+  x.fillStyle=ag;x.beginPath();x.arc(hx,hy,R*1.18,0,6.283);x.fill();
+  var hg=x.createRadialGradient(hx,hy-R*.9,R*.1,hx,hy,R);hg.addColorStop(0,'#a05be0');hg.addColorStop(.5,'#5a2aa8');hg.addColorStop(1,'#2a0f5e');
+  x.fillStyle=hg;x.beginPath();x.arc(hx,hy,R,0,6.283);x.fill();
+  x.strokeStyle='rgba(255,200,230,.5)';x.lineWidth=2;x.beginPath();x.arc(hx,hy,R,Math.PI*1.15,Math.PI*1.85);x.stroke();
+  // shooting star
+  if(!reduce){
+    if(!shoot&&t>shootAt){shoot={x:W*(.5+Math.random()*.4),y:H*Math.random()*.3,l:0};shootAt=t+6+Math.random()*5}
+    if(shoot){shoot.l+=.016;shoot.x-=5;shoot.y+=1.8;var al=Math.max(0,1-shoot.l/1.1);
+      var sg=x.createLinearGradient(shoot.x,shoot.y,shoot.x+90,shoot.y-32);sg.addColorStop(0,'rgba(255,255,255,'+al+')');sg.addColorStop(1,'rgba(255,255,255,0)');
+      x.strokeStyle=sg;x.lineWidth=2;x.lineCap='round';x.beginPath();x.moveTo(shoot.x,shoot.y);x.lineTo(shoot.x+90,shoot.y-32);x.stroke();
+      if(al<=0)shoot=null}
+  }
+  // constellation patient doing a shoulder raise
+  var sc=H*.0056,fx=W>760?W*.8:W*.5,fy=H*.55-sy*10,fa=W>760?1:.35;
+  var th=(87+80*Math.sin(t*.75))*Math.PI/180,tf=th+.2;
+  function V(ux,uy){return{x:fx+ux*sc-sx*20,y:fy+uy*sc}}
+  var Sr=V(9,-35),Sl=V(-9,-35),Er=V(9+18*Math.sin(th),-35+18*Math.cos(th));
+  var Wr=V(9+18*Math.sin(th)+17*Math.sin(tf),-35+18*Math.cos(th)+17*Math.cos(tf));
+  var th2=.17,El=V(-9-18*Math.sin(th2),-35+18*Math.cos(th2)),Wl=V(-9-18*Math.sin(th2)-17*Math.sin(th2+.2),-35+18*Math.cos(th2)+17*Math.cos(th2+.2));
+  var N=V(0,-38),Hd=V(0,-47),Hp=V(0,-5),Hl=V(-6,-5),Hr=V(6,-5),Kl=V(-7,22),Kr=V(7,22),Al=V(-8,48),Ar=V(8,48);
+  var segs=[[N,Sr],[N,Sl],[Sr,Er],[Er,Wr],[Sl,El],[El,Wl],[N,Hp],[Hp,Hl],[Hp,Hr],[Hl,Kl],[Kl,Al],[Hr,Kr],[Kr,Ar],[Hd,N]];
+  x.globalAlpha=fa;x.globalCompositeOperation='lighter';x.lineCap='round';
+  x.strokeStyle='rgba(107,231,255,.55)';x.lineWidth=1.6;
+  for(var q=0;q<segs.length;q++){x.beginPath();x.moveTo(segs[q][0].x,segs[q][0].y);x.lineTo(segs[q][1].x,segs[q][1].y);x.stroke()}
+  var js=[Hd,N,Sr,Sl,Er,El,Wr,Wl,Hp,Hl,Hr,Kl,Kr,Al,Ar];
+  for(var jn=0;jn<js.length;jn++){var pu=1+.25*Math.sin(t*2+jn);glow(js[jn].x,js[jn].y,3*pu,'rgba(255,178,122,.45)');
+    x.fillStyle='#fff3e6';x.beginPath();x.arc(js[jn].x,js[jn].y,(jn===0?6.5*sc*.1+3:2.4)*pu,0,6.283);x.fill()}
+  // range-of-motion arc at the working shoulder
+  x.strokeStyle='rgba(255,95,184,.9)';x.lineWidth=2;x.setLineDash([3,5]);
+  x.beginPath();x.arc(Sr.x,Sr.y,30*sc*.1*10,Math.PI/2-th,Math.PI/2);x.stroke();x.setLineDash([]);
+  x.globalCompositeOperation='source-over';x.globalAlpha=fa;
+  x.fillStyle='#fff3e6';x.font='500 '+Math.max(12,sc*7)+'px "DM Sans",sans-serif';
+  x.fillText(Math.round(th*180/Math.PI)+'\u00b0',Sr.x+sc*14,Sr.y+sc*14);
+  x.globalAlpha=1;
+  if(!reduce)requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+if(reduce)addEventListener('resize',function(){requestAnimationFrame(draw)});
+
+var p=document.getElementById('p');
+document.getElementById('eye').addEventListener('click',function(){
+  var s=p.type==='password';p.type=s?'text':'password';this.setAttribute('aria-label',s?'Hide password':'Show password');
+});
+var USERS=['crismarclemente2003@gmail.com','bolibolvincentjames@gmail.com','joemaripascual7@gmail.com','jnathanielmercadoclemente@gmail.com','gomezandre686@gmail.com','josiahhenrybolompo@gmail.com','gabionjulesvincent@gmail.com','asleighnperalta24@gmail.com','kbaptista814@gmail.com','cackninafaye@gmail.com','annalizafernandezyu21@gmail.com','gabriellecupay@gmail.com','bunaoharold@gmail.com','khylechelsey@gmail.com'];
+var KEYS=['ayumi','mica','divina','marielle','asleighn','darelle','gab','yu','isaac','hannah','flojo','fagarang'],PASS='Lebronjamesmapagmahal';
+/* December takers section: only these names can see it. DEC_ONLY names see ONLY this section. Put links in DEC_LINKS when ready. */
+var DEC=['ayumi','mica','hannah','flojo','divina','fagarang','isaac','asleighn','darelle','marielle'],DEC_ONLY=['hannah','flojo','fagarang'];
+function has(list,v){v=v.trim().toLowerCase();return list.some(function(k){return v.indexOf(k)>-1})}
+var DEC_LINKS={decSens:'https://drop-e6d28019-3cd.time-prince.workers.dev',decBr8:'https://drop-3d50b2f8-659.purrfect-yellowhorn.workers.dev',decHand:''}; /* paste each link here when ready */
+function applyDec(ok){Object.keys(DEC_LINKS).forEach(function(id){var u=DEC_LINKS[id],a=document.getElementById(id),sm=a.querySelector('small');
+  a.removeAttribute('href');a.removeAttribute('target');a.classList.add('off');a.setAttribute('aria-disabled','true');
+  if(!ok){sm.textContent='🔒 Locked';return}
+  if(u){a.href=u;a.target='_blank';a.rel='noopener';a.classList.remove('off');a.removeAttribute('aria-disabled');sm.textContent='Open'}else sm.textContent='Coming soon'})}
+applyDec(false);
+function setAccess(v){var d=has(DEC,v),o=has(DEC_ONLY,v);var t=document.getElementById('tDec');t.disabled=false;t.classList.remove('off');t.removeAttribute('aria-disabled');t.querySelector('small').textContent='🔒 Locked · enter code to unlock';applyDec(d);document.getElementById('tBrv').hidden=o;document.getElementById('tPbk').hidden=o}
+var login=document.getElementById('login'),pick=document.getElementById('pick'),msg=document.getElementById('msg'),un=document.getElementById('u');
+var fx=document.getElementById('fx'),fc=fx.getContext('2d'),busy=false;
+function allowed(v){v=v.trim().toLowerCase();return USERS.indexOf(v)>-1||KEYS.some(function(k){return v.indexOf(k)>-1})}
+function swap(hide,show){
+  hide.classList.remove('pop');show.hidden=false;hide.hidden=true;
+  show.classList.remove('pop');void show.offsetWidth;show.classList.add('pop');
+  setTimeout(function(){show.classList.remove('pop')},700);
+}
+function explode(){
+  busy=true;var r=login.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dpr=Math.min(devicePixelRatio||1,2);
+  fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;fc.setTransform(dpr,0,0,dpr,0,0);
+  var cols=['255,178,122','255,95,184','107,231,255','255,243,230'],ps=[];
+  for(var i=0;i<140;i++){var a=Math.random()*6.283,v=2+Math.random()*9;ps.push({x:cx,y:cy,vx:Math.cos(a)*v,vy:Math.sin(a)*v,r:1.5+Math.random()*3.5,l:1,c:cols[i%4]})}
+  login.classList.add('boom');var st=performance.now();
+  (function f(now){
+    var k=Math.max(0,(now-st)/1000);fc.clearRect(0,0,innerWidth,innerHeight);fc.globalCompositeOperation='lighter';
+    if(k<.7){fc.strokeStyle='rgba(255,178,122,'+(1-k/.7)*.8+')';fc.lineWidth=4;fc.beginPath();fc.arc(cx,cy,k*700,0,6.283);fc.stroke()}
+    var live=0;ps.forEach(function(p){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.08;p.l-=.012;if(p.l>0){live++;
+      fc.fillStyle='rgba('+p.c+','+p.l+')';fc.beginPath();fc.arc(p.x,p.y,p.r*p.l+.5,0,6.283);fc.fill()}});
+    if(live||k<.7)requestAnimationFrame(f);else fc.clearRect(0,0,innerWidth,innerHeight);
+  })(st);
+  setTimeout(function(){login.style.visibility='hidden'},400);
+  setTimeout(function(){
+    un.value='';p.value='';msg.textContent='';login.classList.remove('boom');login.style.visibility='';
+    login.classList.add('pop');setTimeout(function(){login.classList.remove('pop');busy=false;un.focus()},700);
+  },2000);
+}
+function submitIt(){
+  if(busy)return;
+  if(!un.value.trim()||!p.value){msg.textContent='Enter your name and password.';return}
+  if(!allowed(un.value)){msg.textContent='';explode();return}
+  if(p.value.trim()!==PASS){msg.textContent='Wrong password. Try again.';login.classList.remove('shake');void login.offsetWidth;login.classList.add('shake');
+    setTimeout(function(){login.classList.remove('shake')},450);return}
+  msg.textContent='';setAccess(un.value);showView('cats');swap(login,pick);
+}
+document.getElementById('f').addEventListener('submit',function(e){e.preventDefault()});
+document.getElementById('go').addEventListener('click',submitIt);
+[un,p].forEach(function(el){el.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();submitIt()}})});
+document.getElementById('back').addEventListener('click',function(){un.value='';p.value='';swap(pick,login);setAccess('')});
+var DEC_OTP='PTRPDEC2026';
+function otpReset(){var i=document.getElementById('otpI'),m=document.getElementById('otpM');i.value='';m.textContent='Need of OTP, please contact master to generate key'}
+function otpCheck(){var i=document.getElementById('otpI'),m=document.getElementById('otpM');
+  if(i.value.trim().toUpperCase()===DEC_OTP){otpReset();showView('dec')}
+  else{m.textContent='Invalid OTP. Please contact master to generate key.';var c=i.parentNode;c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');setTimeout(function(){c.classList.remove('shake')},450)}}
+document.getElementById('otpGo').addEventListener('click',otpCheck);
+document.getElementById('otpI').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();otpCheck()}});
+document.getElementById('otpX').addEventListener('click',function(){showView('cats')});
+var DEC_PIN='125626',pin='';
+function pinDraw(){document.querySelectorAll('#dots i').forEach(function(d,i){d.classList.toggle('on',i<pin.length)})}
+function pinReset(){pin='';pinDraw();document.getElementById('pinT').textContent='Enter Passcode'}
+function pinKey(k){
+  if(document.getElementById('pin').hidden||pin.length>=6)return;
+  pin+=k;pinDraw();
+  if(pin.length===6){
+    if(pin===DEC_PIN){setTimeout(function(){pinReset();showView('otp');document.getElementById('otpI').focus()},150)}
+    else{var d=document.getElementById('dots');document.getElementById('pinT').textContent='Try Again';d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');
+      setTimeout(function(){d.classList.remove('shake');pin='';pinDraw()},450)}
+  }
+}
+document.querySelectorAll('.pad [data-k]').forEach(function(b){b.addEventListener('click',function(){pinKey(b.getAttribute('data-k'))})});
+document.getElementById('pinX').addEventListener('click',function(){pinReset();showView('cats')});
+document.addEventListener('keydown',function(e){if(!document.getElementById('pin').hidden){if(/^[0-9]$/.test(e.key))pinKey(e.key);else if(e.key==='Backspace'){pin=pin.slice(0,-1);pinDraw()}}});
+function showView(v){pinReset();otpReset();['cats','brv','pbk','dec','pin','otp'].forEach(function(id){document.getElementById(id).hidden=id!==v})}
+document.querySelectorAll('[data-go]').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-go'))})});
+document.getElementById('back').addEventListener('click',function(){showView('cats')});
+})();
+</script>
+</body>
+</html>
